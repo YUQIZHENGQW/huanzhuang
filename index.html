@@ -1,0 +1,1124 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>女生换装小游戏 - 时尚衣橱</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        pink: {
+                            50: '#FFF0F5',
+                            100: '#FFE4EC',
+                            200: '#FFB6C1',
+                            300: '#FF69B4',
+                            400: '#FF1493',
+                            500: '#DB7093',
+                            600: '#C71585',
+                        },
+                        purple: {
+                            100: '#E6E6FA',
+                            200: '#DDA0DD',
+                            300: '#DA70D6',
+                        }
+                    },
+                    fontFamily: {
+                        cute: ['"Comic Sans MS"', '"Marker Felt"', '"Comic Neue"', 'cursive'],
+                    },
+                }
+            }
+        }
+    </script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=ZCOOL+KuaiLe&display=swap');
+        
+        * {
+            font-family: 'ZCOOL KuaiLe', 'Comic Sans MS', cursive;
+        }
+        
+        .bg-gradient-pink {
+            background: linear-gradient(135deg, #FFE4EC 0%, #FFB6C1 50%, #FF69B4 100%);
+        }
+        
+        .bg-gradient-wardrobe {
+            background: linear-gradient(180deg, #FFF0F5 0%, #FFE4EC 100%);
+        }
+        
+        .wardrobe-item {
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        
+        .wardrobe-item:hover {
+            transform: scale(1.1);
+            box-shadow: 0 8px 25px rgba(255, 105, 180, 0.4);
+        }
+        
+        .wardrobe-item.active {
+            border: 3px solid #FF1493;
+            box-shadow: 0 0 20px rgba(255, 20, 147, 0.5);
+        }
+        
+        .tab-btn {
+            transition: all 0.3s ease;
+        }
+        
+        .tab-btn.active {
+            background: linear-gradient(135deg, #FF69B4 0%, #FF1493 100%);
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(255, 105, 180, 0.4);
+        }
+        
+        .character-container {
+            position: relative;
+            width: 300px;
+            height: 450px;
+        }
+        
+        .character-layer {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+        }
+        
+        @keyframes sparkle {
+            0%, 100% { opacity: 0.3; transform: scale(0.8); }
+            50% { opacity: 1; transform: scale(1.2); }
+        }
+        
+        .sparkle {
+            animation: sparkle 2s ease-in-out infinite;
+        }
+        
+        .sparkle-delayed {
+            animation: sparkle 2s ease-in-out infinite 0.5s;
+        }
+        
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+        }
+        
+        .float-animation {
+            animation: float 3s ease-in-out infinite;
+        }
+        
+        .btn-cute {
+            background: linear-gradient(135deg, #FF69B4 0%, #FF1493 100%);
+            transition: all 0.3s ease;
+        }
+        
+        .btn-cute:hover {
+            transform: scale(1.05);
+            box-shadow: 0 6px 20px rgba(255, 20, 147, 0.5);
+        }
+        
+        .category-icon {
+            font-size: 1.5rem;
+        }
+        
+        .scrollbar-pink::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        
+        .scrollbar-pink::-webkit-scrollbar-track {
+            background: #FFE4EC;
+            border-radius: 4px;
+        }
+        
+        .scrollbar-pink::-webkit-scrollbar-thumb {
+            background: #FF69B4;
+            border-radius: 4px;
+        }
+        
+        .scrollbar-pink::-webkit-scrollbar-thumb:hover {
+            background: #FF1493;
+        }
+    </style>
+</head>
+<body class="bg-gradient-pink min-h-screen">
+    <!-- 头部标题 -->
+    <header class="py-6 text-center">
+        <div class="container mx-auto px-4">
+            <h1 class="text-4xl md:text-5xl font-bold text-white mb-2 drop-shadow-lg">
+                <i class="fa fa-heart text-pink-200 mr-2"></i>
+                时尚衣橱
+                <i class="fa fa-heart text-pink-200 ml-2"></i>
+            </h1>
+            <p class="text-white text-lg opacity-90">为可爱的女生换上漂亮的衣服吧！</p>
+        </div>
+    </header>
+
+    <!-- 主游戏区域 -->
+    <main class="container mx-auto px-4 pb-8">
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            
+            <!-- 左侧：人物展示区 -->
+            <div class="lg:col-span-1">
+                <div class="bg-white rounded-3xl shadow-2xl p-6 float-animation">
+                    <h2 class="text-xl font-bold text-pink-500 text-center mb-4">
+                        <i class="fa fa-user-circle-o mr-2"></i>我的模特
+                    </h2>
+                    
+                    <!-- 人物展示容器 -->
+                    <div class="flex justify-center">
+                        <div class="character-container" id="characterContainer">
+                            <!-- 背景层 -->
+                            <svg class="character-layer" viewBox="0 0 300 450" id="layer-bg">
+                                <defs>
+                                    <linearGradient id="bgGradient" x1="0%" y1="0%" x2="0%" y2="100%">
+                                        <stop offset="0%" style="stop-color:#FFF0F5"/>
+                                        <stop offset="100%" style="stop-color:#FFE4EC"/>
+                                    </linearGradient>
+                                </defs>
+                                <rect width="300" height="450" fill="url(#bgGradient)" rx="20"/>
+                                <!-- 装饰星星 -->
+                                <text x="30" y="50" fill="#FF69B4" font-size="16" class="sparkle">✦</text>
+                                <text x="260" y="80" fill="#FFB6C1" font-size="14" class="sparkle-delayed">✧</text>
+                                <text x="250" y="400" fill="#FF69B4" font-size="18" class="sparkle">♡</text>
+                                <text x="40" y="380" fill="#FFB6C1" font-size="16" class="sparkle-delayed">✦</text>
+                            </svg>
+                            
+                            <!-- 身体层（基础）- 最底层 -->
+                            <svg class="character-layer" viewBox="0 0 300 450" id="layer-body">
+                                <!-- 躯干（胸部到腰部） -->
+                                <ellipse cx="150" cy="240" rx="45" ry="65" fill="#FFDAB9"/>
+                                <!-- 肩部 -->
+                                <ellipse cx="100" cy="195" rx="25" ry="15" fill="#FFDAB9"/>
+                                <ellipse cx="200" cy="195" rx="25" ry="15" fill="#FFDAB9"/>
+                                <!-- 腿部（大腿到小腿） -->
+                                <ellipse cx="120" cy="340" rx="28" ry="70" fill="#FFDAB9"/>
+                                <ellipse cx="180" cy="340" rx="28" ry="70" fill="#FFDAB9"/>
+                                <!-- 小腿下部到脚踝 -->
+                                <ellipse cx="118" cy="410" rx="18" ry="25" fill="#FFDAB9"/>
+                                <ellipse cx="182" cy="410" rx="18" ry="25" fill="#FFDAB9"/>
+                                <!-- 脚 -->
+                                <ellipse cx="110" cy="430" rx="20" ry="12" fill="#FFDAB9"/>
+                                <ellipse cx="190" cy="430" rx="20" ry="12" fill="#FFDAB9"/>
+                                <!-- 手臂（上臂到小臂） -->
+                                <ellipse cx="70" cy="240" rx="20" ry="70" fill="#FFDAB9" transform="rotate(-15 70 240)"/>
+                                <ellipse cx="230" cy="240" rx="20" ry="70" fill="#FFDAB9" transform="rotate(15 230 240)"/>
+                                <!-- 手 -->
+                                <circle cx="55" cy="300" r="15" fill="#FFDAB9"/>
+                                <circle cx="245" cy="300" r="15" fill="#FFDAB9"/>
+                                <!-- 颈部 -->
+                                <rect x="135" y="155" width="30" height="30" fill="#FFDAB9" rx="5"/>
+                                <!-- 头部 -->
+                                <ellipse cx="150" cy="100" rx="60" ry="70" fill="#FFDAB9"/>
+                                <!-- 耳朵 -->
+                                <ellipse cx="92" cy="100" rx="8" ry="15" fill="#FFDAB9"/>
+                                <ellipse cx="208" cy="100" rx="8" ry="15" fill="#FFDAB9"/>
+                                <!-- 眼睛 -->
+                                <ellipse cx="125" cy="95" rx="12" ry="14" fill="white"/>
+                                <ellipse cx="175" cy="95" rx="12" ry="14" fill="white"/>
+                                <circle cx="127" cy="97" r="6" fill="#4A3728"/>
+                                <circle cx="177" cy="97" r="6" fill="#4A3728"/>
+                                <circle cx="129" cy="94" r="2" fill="white"/>
+                                <circle cx="179" cy="94" r="2" fill="white"/>
+                                <!-- 眉毛 -->
+                                <path d="M 110 78 Q 125 72 140 78" stroke="#4A3728" stroke-width="2" fill="none" stroke-linecap="round"/>
+                                <path d="M 160 78 Q 175 72 190 78" stroke="#4A3728" stroke-width="2" fill="none" stroke-linecap="round"/>
+                                <!-- 腮红 -->
+                                <ellipse cx="105" cy="115" rx="12" ry="8" fill="#FFB6C1" opacity="0.5"/>
+                                <ellipse cx="195" cy="115" rx="12" ry="8" fill="#FFB6C1" opacity="0.5"/>
+                                <!-- 嘴巴 -->
+                                <path d="M 135 125 Q 150 140 165 125" stroke="#FF69B4" stroke-width="3" fill="none" stroke-linecap="round"/>
+                                <!-- 鼻子 -->
+                                <ellipse cx="150" cy="110" rx="4" ry="3" fill="#FFDAB9" stroke="#E8C4A0" stroke-width="1"/>
+                            </svg>
+                            
+                            <!-- 下装层 - 覆盖腿（大腿、小腿），露出脚踝和脚 -->
+                            <svg class="character-layer" viewBox="0 0 300 450" id="layer-bottom"></svg>
+                            
+                            <!-- 鞋子层 - 覆盖脚踝和脚，在下装层上面，这样鞋子穿在脚上 -->
+                            <svg class="character-layer" viewBox="0 0 300 450" id="layer-shoes"></svg>
+                            
+                            <!-- 上衣层 -->
+                            <svg class="character-layer" viewBox="0 0 300 450" id="layer-top"></svg>
+                            
+                            <!-- 发型层 -->
+                            <svg class="character-layer" viewBox="0 0 300 450" id="layer-hair"></svg>
+                            
+                            <!-- 配饰层 -->
+                            <svg class="character-layer" viewBox="0 0 300 450" id="layer-accessory"></svg>
+                        </div>
+                    </div>
+                    
+                    <!-- 操作按钮 -->
+                    <div class="mt-6 flex justify-center gap-3 flex-wrap">
+                        <button id="randomBtn" class="btn-cute text-white px-6 py-3 rounded-full font-bold flex items-center gap-2">
+                            <i class="fa fa-random"></i> 随机换装
+                        </button>
+                        <button id="resetBtn" class="bg-gray-200 text-gray-600 px-6 py-3 rounded-full font-bold hover:bg-gray-300 transition-colors flex items-center gap-2">
+                            <i class="fa fa-refresh"></i> 重置
+                        </button>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 右侧：衣橱选择区 -->
+            <div class="lg:col-span-2">
+                <div class="bg-white rounded-3xl shadow-2xl p-6">
+                    <h2 class="text-xl font-bold text-pink-500 text-center mb-4">
+                        <i class="fa fa-tshirt mr-2"></i>时尚衣橱
+                    </h2>
+                    
+                    <!-- 分类标签 -->
+                    <div class="flex flex-wrap justify-center gap-2 mb-6">
+                        <button class="tab-btn active px-4 py-2 rounded-full text-sm font-bold bg-pink-100 text-pink-600" data-category="hair">
+                            <i class="fa fa-user category-icon mr-1"></i> 发型
+                        </button>
+                        <button class="tab-btn px-4 py-2 rounded-full text-sm font-bold bg-pink-100 text-pink-600" data-category="top">
+                            <i class="fa fa-female category-icon mr-1"></i> 上衣
+                        </button>
+                        <button class="tab-btn px-4 py-2 rounded-full text-sm font-bold bg-pink-100 text-pink-600" data-category="bottom">
+                            <i class="fa fa-arrow-down category-icon mr-1"></i> 下装
+                        </button>
+                        <button class="tab-btn px-4 py-2 rounded-full text-sm font-bold bg-pink-100 text-pink-600" data-category="shoes">
+                            <i class="fa fa-shoe-prints category-icon mr-1"></i> 鞋子
+                        </button>
+                        <button class="tab-btn px-4 py-2 rounded-full text-sm font-bold bg-pink-100 text-pink-600" data-category="accessory">
+                            <i class="fa fa-gem category-icon mr-1"></i> 配饰
+                        </button>
+                    </div>
+                    
+                    <!-- 衣橱物品展示区 -->
+                    <div class="bg-gradient-wardrobe rounded-2xl p-4 min-h-80">
+                        <div id="wardrobeContent" class="grid grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
+                            <!-- 物品将通过JS动态加载 -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- 页脚 -->
+    <footer class="text-center py-4 text-white opacity-80">
+        <p><i class="fa fa-heart text-pink-200"></i> 尽情享受换装乐趣吧！ <i class="fa fa-heart text-pink-200"></i></p>
+    </footer>
+
+    <script>
+        // ========== 服装数据定义 ==========
+        const wardrobeData = {
+            hair: [
+                {
+                    id: 'hair-none',
+                    name: '无',
+                    svg: ''
+                },
+                {
+                    id: 'hair-long-brown',
+                    name: '棕色长发',
+                    svg: `<g>
+                        <!-- 头顶部分 - 只在头部上半部分 -->
+                        <ellipse cx="150" cy="55" rx="62" ry="40" fill="#8B4513"/>
+                        <!-- 刘海 - 只到额头，不遮眼睛 -->
+                        <path d="M 95 65 Q 110 55 130 60 Q 140 52 150 55 Q 160 52 170 60 Q 190 55 205 65 Q 200 78 190 72 Q 175 68 165 72 Q 150 68 135 72 Q 120 68 105 72 Q 98 78 95 65" fill="#8B4513"/>
+                        <!-- 左侧长发 - 只在脸侧 -->
+                        <path d="M 88 70 Q 75 130 70 180 Q 68 230 75 280 Q 80 300 88 285 Q 82 240 85 190 Q 88 140 90 80" fill="#8B4513"/>
+                        <!-- 右侧长发 - 只在脸侧 -->
+                        <path d="M 212 70 Q 225 130 230 180 Q 232 230 225 280 Q 220 300 212 285 Q 218 240 215 190 Q 212 140 210 80" fill="#8B4513"/>
+                        <!-- 光泽效果 -->
+                        <ellipse cx="125" cy="45" rx="12" ry="8" fill="#A0522D" opacity="0.5"/>
+                    </g>`
+                },
+                {
+                    id: 'hair-long-blonde',
+                    name: '金色长发',
+                    svg: `<g>
+                        <ellipse cx="150" cy="55" rx="62" ry="40" fill="#FFD700"/>
+                        <path d="M 95 65 Q 110 55 130 60 Q 140 52 150 55 Q 160 52 170 60 Q 190 55 205 65 Q 200 78 190 72 Q 175 68 165 72 Q 150 68 135 72 Q 120 68 105 72 Q 98 78 95 65" fill="#FFD700"/>
+                        <path d="M 88 70 Q 75 130 70 180 Q 68 230 75 280 Q 80 300 88 285 Q 82 240 85 190 Q 88 140 90 80" fill="#FFD700"/>
+                        <path d="M 212 70 Q 225 130 230 180 Q 232 230 225 280 Q 220 300 212 285 Q 218 240 215 190 Q 212 140 210 80" fill="#FFD700"/>
+                        <ellipse cx="125" cy="45" rx="12" ry="8" fill="#FFEC8B" opacity="0.6"/>
+                    </g>`
+                },
+                {
+                    id: 'hair-short-black',
+                    name: '黑色短发',
+                    svg: `<g>
+                        <!-- 头顶部分 -->
+                        <ellipse cx="150" cy="58" rx="60" ry="38" fill="#1a1a1a"/>
+                        <!-- 刘海 -->
+                        <path d="M 98 68 Q 110 58 125 62 Q 138 55 150 58 Q 162 55 175 62 Q 190 58 202 68 Q 198 78 190 74 Q 178 70 168 73 Q 155 70 142 73 Q 130 70 120 73 Q 108 78 102 74 Q 98 68 98 68" fill="#1a1a1a"/>
+                        <!-- 两侧短发 - 只到耳朵位置 -->
+                        <path d="M 92 72 Q 85 95 88 110 Q 92 120 98 115 Q 94 100 95 80" fill="#1a1a1a"/>
+                        <path d="M 208 72 Q 215 95 212 110 Q 208 120 202 115 Q 206 100 205 80" fill="#1a1a1a"/>
+                    </g>`
+                },
+                {
+                    id: 'hair-ponytail-pink',
+                    name: '粉色马尾',
+                    svg: `<g>
+                        <!-- 头顶部分 -->
+                        <ellipse cx="150" cy="55" rx="58" ry="38" fill="#FF69B4"/>
+                        <!-- 刘海 -->
+                        <path d="M 98 65 Q 110 55 125 60 Q 138 48 150 52 Q 162 48 175 60 Q 190 55 202 65 Q 198 76 190 72 Q 178 68 168 71 Q 155 68 142 71 Q 130 68 120 71 Q 108 76 102 72 Q 98 65 98 65" fill="#FF69B4"/>
+                        <!-- 高马尾 -->
+                        <ellipse cx="150" cy="35" rx="22" ry="12" fill="#FF69B4"/>
+                        <!-- 马尾束带 -->
+                        <ellipse cx="150" cy="40" rx="8" ry="4" fill="#FF1493"/>
+                        <!-- 马尾长发 - 向后 -->
+                        <path d="M 150 35 Q 142 10 135 0 Q 130 -10 132 -18" stroke="#FF69B4" stroke-width="18" fill="none" stroke-linecap="round"/>
+                        <path d="M 150 35 Q 158 10 165 0 Q 170 -10 168 -18" stroke="#FF69B4" stroke-width="18" fill="none" stroke-linecap="round"/>
+                        <path d="M 150 35 Q 150 8 150 -8" stroke="#FF69B4" stroke-width="20" fill="none" stroke-linecap="round"/>
+                    </g>`
+                },
+                {
+                    id: 'hair-double-buns',
+                    name: '双丸子头',
+                    svg: `<g>
+                        <!-- 头顶部分 -->
+                        <ellipse cx="150" cy="55" rx="55" ry="35" fill="#8B4513"/>
+                        <!-- 刘海 -->
+                        <path d="M 100 68 Q 112 60 128 63 Q 140 56 150 58 Q 160 56 172 63 Q 188 60 200 68 Q 196 78 188 74 Q 176 70 166 73 Q 155 70 144 73 Q 132 70 122 73 Q 110 78 104 74 Q 100 68 100 68" fill="#8B4513"/>
+                        <!-- 左丸子 -->
+                        <circle cx="95" cy="40" r="22" fill="#8B4513"/>
+                        <circle cx="95" cy="40" r="16" fill="#A0522D"/>
+                        <ellipse cx="95" cy="45" rx="6" ry="3" fill="#FF69B4"/>
+                        <!-- 右丸子 -->
+                        <circle cx="205" cy="40" r="22" fill="#8B4513"/>
+                        <circle cx="205" cy="40" r="16" fill="#A0522D"/>
+                        <ellipse cx="205" cy="45" rx="6" ry="3" fill="#FF69B4"/>
+                    </g>`
+                },
+                {
+                    id: 'hair-curly-red',
+                    name: '红色卷发',
+                    svg: `<g>
+                        <!-- 头顶部分 -->
+                        <ellipse cx="150" cy="50" rx="60" ry="40" fill="#DC143C"/>
+                        <!-- 刘海 - 卷曲但不遮眼睛 -->
+                        <path d="M 92 65 Q 100 48 115 52 Q 125 42 140 46 Q 150 38 160 46 Q 175 42 185 52 Q 200 48 208 65 Q 204 76 196 72 Q 185 68 175 71 Q 160 68 150 70 Q 140 68 125 71 Q 115 68 104 72 Q 96 76 92 72 Q 92 65 92 65" fill="#DC143C"/>
+                        <!-- 左卷发 - 只在脸侧 -->
+                        <path d="M 85 70 Q 70 100 68 130 Q 68 160 72 180 Q 76 195 82 188 Q 78 165 78 140 Q 80 115 85 85" fill="#DC143C"/>
+                        <!-- 右卷发 - 只在脸侧 -->
+                        <path d="M 215 70 Q 230 100 232 130 Q 232 160 228 180 Q 224 195 218 188 Q 222 165 222 140 Q 220 115 215 85" fill="#DC143C"/>
+                        <!-- 光泽 -->
+                        <ellipse cx="130" cy="40" rx="15" ry="10" fill="#FF4500" opacity="0.4"/>
+                    </g>`
+                }
+            ],
+            top: [
+                {
+                    id: 'top-none',
+                    name: '无',
+                    svg: ''
+                },
+                {
+                    id: 'top-tshirt-pink',
+                    name: '粉色T恤',
+                    svg: `<g>
+                        <!-- 主体 -->
+                        <path d="M 90 185 L 90 290 Q 110 300 150 300 Q 190 300 210 290 L 210 185 Q 190 175 150 175 Q 110 175 90 185" fill="#FF69B4"/>
+                        <!-- 领口 -->
+                        <path d="M 130 175 Q 150 200 170 175" stroke="#FFDAB9" stroke-width="2" fill="none"/>
+                        <!-- 左袖子 -->
+                        <path d="M 90 185 L 60 200 L 55 240 Q 65 250 80 240 L 90 230" fill="#FF69B4"/>
+                        <!-- 右袖子 -->
+                        <path d="M 210 185 L 240 200 L 245 240 Q 235 250 220 240 L 210 230" fill="#FF69B4"/>
+                        <!-- 装饰 -->
+                        <circle cx="150" cy="240" r="15" fill="#FF1493"/>
+                        <text x="150" y="246" text-anchor="middle" fill="white" font-size="14">♥</text>
+                    </g>`
+                },
+                {
+                    id: 'top-blouse-white',
+                    name: '白色衬衫',
+                    svg: `<g>
+                        <path d="M 90 180 L 90 285 Q 110 295 150 295 Q 190 295 210 285 L 210 180 Q 190 170 150 170 Q 110 170 90 180" fill="white" stroke="#DDD" stroke-width="1"/>
+                        <!-- 领子 -->
+                        <path d="M 130 170 L 140 195 L 150 175 L 160 195 L 170 170" fill="white" stroke="#DDD" stroke-width="1"/>
+                        <!-- 左袖子 -->
+                        <path d="M 90 180 L 55 195 L 50 235 Q 60 245 75 235 L 90 225" fill="white" stroke="#DDD" stroke-width="1"/>
+                        <!-- 右袖子 -->
+                        <path d="M 210 180 L 245 195 L 250 235 Q 240 245 225 235 L 210 225" fill="white" stroke="#DDD" stroke-width="1"/>
+                        <!-- 纽扣 -->
+                        <circle cx="150" cy="200" r="4" fill="#FFB6C1"/>
+                        <circle cx="150" cy="230" r="4" fill="#FFB6C1"/>
+                        <circle cx="150" cy="260" r="4" fill="#FFB6C1"/>
+                        <!-- 蝴蝶结 -->
+                        <path d="M 130 185 Q 115 175 115 190 Q 115 200 130 195" fill="#FF69B4"/>
+                        <path d="M 170 185 Q 185 175 185 190 Q 185 200 170 195" fill="#FF69B4"/>
+                        <ellipse cx="150" cy="188" rx="8" ry="6" fill="#FF1493"/>
+                    </g>`
+                },
+                {
+                    id: 'top-sweater-red',
+                    name: '红色毛衣',
+                    svg: `<g>
+                        <path d="M 85 185 L 85 290 Q 110 300 150 300 Q 190 300 215 290 L 215 185 Q 190 175 150 175 Q 110 175 85 185" fill="#DC143C"/>
+                        <!-- 圆领 -->
+                        <ellipse cx="150" cy="180" rx="25" ry="15" fill="#FFDAB9"/>
+                        <!-- 左袖子 -->
+                        <path d="M 85 185 L 50 200 L 45 250 Q 55 260 70 250 L 85 240" fill="#DC143C"/>
+                        <!-- 右袖子 -->
+                        <path d="M 215 185 L 250 200 L 255 250 Q 245 260 230 250 L 215 240" fill="#DC143C"/>
+                        <!-- 纹理线条 -->
+                        <line x1="100" y1="210" x2="200" y2="210" stroke="#B22222" stroke-width="2" opacity="0.5"/>
+                        <line x1="100" y1="230" x2="200" y2="230" stroke="#B22222" stroke-width="2" opacity="0.5"/>
+                        <line x1="100" y1="250" x2="200" y2="250" stroke="#B22222" stroke-width="2" opacity="0.5"/>
+                        <line x1="100" y1="270" x2="200" y2="270" stroke="#B22222" stroke-width="2" opacity="0.5"/>
+                    </g>`
+                },
+                {
+                    id: 'top-dress-blue',
+                    name: '蓝色连衣裙(上)',
+                    svg: `<g>
+                        <path d="M 100 180 L 90 295 Q 110 305 150 305 Q 190 305 210 295 L 200 180 Q 190 170 150 170 Q 110 170 100 180" fill="#4169E1"/>
+                        <!-- 无袖设计 -->
+                        <path d="M 100 180 L 95 200 L 100 200" stroke="#4169E1" stroke-width="1" fill="none"/>
+                        <!-- 腰带 -->
+                        <rect x="95" y="240" width="110" height="8" rx="2" fill="#FFD700"/>
+                        <!-- 领口装饰 -->
+                        <path d="M 130 170 Q 150 185 170 170" stroke="#87CEEB" stroke-width="3" fill="none"/>
+                        <!-- 褶皱效果 -->
+                        <path d="M 120 250 Q 125 290 130 305" stroke="#3157D1" stroke-width="1" fill="none" opacity="0.5"/>
+                        <path d="M 150 250 Q 150 290 150 305" stroke="#3157D1" stroke-width="1" fill="none" opacity="0.5"/>
+                        <path d="M 180 250 Q 175 290 170 305" stroke="#3157D1" stroke-width="1" fill="none" opacity="0.5"/>
+                    </g>`
+                },
+                {
+                    id: 'top-jacket-purple',
+                    name: '紫色外套',
+                    svg: `<g>
+                        <!-- 外套主体 -->
+                        <path d="M 80 180 L 80 290 Q 100 300 125 295 L 125 250 L 150 250 L 175 250 L 175 295 Q 200 300 220 290 L 220 180 Q 195 170 150 170 Q 105 170 80 180" fill="#9370DB"/>
+                        <!-- 翻领 -->
+                        <path d="M 125 170 L 100 230 L 115 235 L 135 180" fill="#8A2BE2"/>
+                        <path d="M 175 170 L 200 230 L 185 235 L 165 180" fill="#8A2BE2"/>
+                        <!-- 左袖子 -->
+                        <path d="M 80 180 L 45 195 L 40 250 Q 50 260 65 250 L 80 235" fill="#9370DB"/>
+                        <!-- 右袖子 -->
+                        <path d="M 220 180 L 255 195 L 260 250 Q 250 260 235 250 L 220 235" fill="#9370DB"/>
+                        <!-- 纽扣 -->
+                        <circle cx="140" cy="220" r="5" fill="#FFD700"/>
+                        <circle cx="160" cy="220" r="5" fill="#FFD700"/>
+                        <!-- 口袋 -->
+                        <rect x="95" y="255" width="25" height="20" rx="2" fill="#8A2BE2"/>
+                        <rect x="180" y="255" width="25" height="20" rx="2" fill="#8A2BE2"/>
+                    </g>`
+                },
+                {
+                    id: 'top-hoodie-gray',
+                    name: '灰色卫衣',
+                    svg: `<g>
+                        <path d="M 85 185 L 85 295 Q 110 305 150 305 Q 190 305 215 295 L 215 185 Q 190 175 150 175 Q 110 175 85 185" fill="#A9A9A9"/>
+                        <!-- 帽子 - 在头部后面和顶部，底部在额头上方，不覆盖脸部 -->
+                        <!-- 帽子后部和顶部 - 从耳朵后面开始，在头部后面和顶部 -->
+                        <path d="M 95 110 Q 85 60 110 35 Q 130 20 150 20 Q 170 20 190 35 Q 215 60 205 110" fill="#A9A9A9"/>
+                        <!-- 帽子两侧 - 从耳朵后面向下到肩膀 -->
+                        <path d="M 95 110 L 90 175" stroke="#A9A9A9" stroke-width="18" fill="none" stroke-linecap="round"/>
+                        <path d="M 205 110 L 210 175" stroke="#A9A9A9" stroke-width="18" fill="none" stroke-linecap="round"/>
+                        <!-- 抽绳 - 从领口开始 -->
+                        <line x1="135" y1="175" x2="135" y2="215" stroke="white" stroke-width="3"/>
+                        <line x1="165" y1="175" x2="165" y2="215" stroke="white" stroke-width="3"/>
+                        <circle cx="135" cy="220" r="4" fill="white"/>
+                        <circle cx="165" cy="220" r="4" fill="white"/>
+                        <!-- 左袖子 -->
+                        <path d="M 85 185 L 45 200 L 40 255 Q 50 265 65 255 L 85 245" fill="#A9A9A9"/>
+                        <!-- 右袖子 -->
+                        <path d="M 215 185 L 255 200 L 260 255 Q 250 265 235 255 L 215 245" fill="#A9A9A9"/>
+                        <!-- 口袋 -->
+                        <path d="M 110 250 Q 150 275 190 250 L 190 290 Q 150 300 110 290 Z" fill="#808080"/>
+                    </g>`
+                }
+            ],
+            bottom: [
+                {
+                    id: 'bottom-none',
+                    name: '无',
+                    svg: ''
+                },
+                {
+                    id: 'bottom-skirt-pink',
+                    name: '粉色短裙',
+                    svg: `<g>
+                        <!-- 裙子主体 - 完全覆盖大腿和小腿上部 -->
+                        <!-- 左裙边 - 从腰部到小腿中部，覆盖左腿 -->
+                        <path d="M 85 290 L 70 380 Q 90 390 115 385 L 125 290 Z" fill="#FF69B4"/>
+                        <!-- 右裙边 - 从腰部到小腿中部，覆盖右腿 -->
+                        <path d="M 175 290 L 185 385 Q 210 390 230 380 L 215 290 Z" fill="#FF69B4"/>
+                        <!-- 中间连接部分 - 覆盖两腿之间 -->
+                        <path d="M 115 290 L 115 385 Q 150 395 185 385 L 185 290 Z" fill="#FF69B4"/>
+                        <!-- 腰带 -->
+                        <rect x="80" y="285" width="140" height="10" rx="2" fill="#FF1493"/>
+                        <!-- 褶皱效果 -->
+                        <path d="M 95 295 Q 85 370" stroke="#FF1493" stroke-width="1" fill="none" opacity="0.3"/>
+                        <path d="M 115 295 Q 110 370" stroke="#FF1493" stroke-width="1" fill="none" opacity="0.3"/>
+                        <path d="M 150 295 Q 150 375" stroke="#FF1493" stroke-width="1" fill="none" opacity="0.3"/>
+                        <path d="M 185 295 Q 190 370" stroke="#FF1493" stroke-width="1" fill="none" opacity="0.3"/>
+                        <path d="M 205 295 Q 215 370" stroke="#FF1493" stroke-width="1" fill="none" opacity="0.3"/>
+                    </g>`
+                },
+                {
+                    id: 'bottom-jeans-blue',
+                    name: '蓝色牛仔裤',
+                    svg: `<g>
+                        <!-- 左腿裤管 - 完全覆盖左腿 -->
+                        <path d="M 88 290 L 85 395 Q 100 400 125 398 L 135 290 Z" fill="#4169E1"/>
+                        <!-- 右腿裤管 - 完全覆盖右腿 -->
+                        <path d="M 165 290 L 168 395 Q 185 400 205 398 L 212 290 Z" fill="#4169E1"/>
+                        <!-- 胯部连接 -->
+                        <path d="M 88 290 L 88 305 Q 150 315 212 305 L 212 290 Z" fill="#4169E1"/>
+                        <!-- 腰部 -->
+                        <rect x="85" y="283" width="130" height="12" rx="2" fill="#2F4F4F"/>
+                        <!-- 皮带扣 -->
+                        <rect x="143" y="285" width="14" height="8" rx="1" fill="#FFD700"/>
+                        <!-- 缝线 -->
+                        <line x1="88" y1="298" x2="212" y2="298" stroke="#FFD700" stroke-width="1" stroke-dasharray="3,2"/>
+                        <line x1="130" y1="298" x2="130" y2="390" stroke="#FFD700" stroke-width="1" stroke-dasharray="3,2"/>
+                        <line x1="170" y1="298" x2="170" y2="390" stroke="#FFD700" stroke-width="1" stroke-dasharray="3,2"/>
+                        <!-- 口袋 -->
+                        <rect x="95" y="305" width="22" height="15" rx="2" fill="#3157D1" stroke="#FFD700" stroke-width="1"/>
+                        <rect x="183" y="305" width="22" height="15" rx="2" fill="#3157D1" stroke="#FFD700" stroke-width="1"/>
+                    </g>`
+                },
+                {
+                    id: 'bottom-skirt-long-purple',
+                    name: '紫色长裙',
+                    svg: `<g>
+                        <!-- 长裙主体 - 完全覆盖大腿和小腿 -->
+                        <!-- 左裙边 -->
+                        <path d="M 80 290 L 65 395 Q 85 405 115 400 L 125 290 Z" fill="#9370DB"/>
+                        <!-- 右裙边 -->
+                        <path d="M 175 290 L 185 400 Q 215 405 235 395 L 220 290 Z" fill="#9370DB"/>
+                        <!-- 中间连接部分 -->
+                        <path d="M 115 290 L 115 400 Q 150 410 185 400 L 185 290 Z" fill="#9370DB"/>
+                        <!-- 腰带 -->
+                        <rect x="78" y="283" width="144" height="10" rx="2" fill="#8A2BE2"/>
+                        <!-- 装饰带 -->
+                        <ellipse cx="150" cy="288" rx="10" ry="5" fill="#FFD700"/>
+                        <!-- 褶皱 -->
+                        <path d="M 90 295 Q 80 350 75 390" stroke="#8A2BE2" stroke-width="1" fill="none" opacity="0.4"/>
+                        <path d="M 115 295 Q 108 350 105 390" stroke="#8A2BE2" stroke-width="1" fill="none" opacity="0.4"/>
+                        <path d="M 150 295 Q 150 350 150 395" stroke="#8A2BE2" stroke-width="1" fill="none" opacity="0.4"/>
+                        <path d="M 185 295 Q 192 350 195 390" stroke="#8A2BE2" stroke-width="1" fill="none" opacity="0.4"/>
+                        <path d="M 210 295 Q 220 350 225 390" stroke="#8A2BE2" stroke-width="1" fill="none" opacity="0.4"/>
+                    </g>`
+                },
+                {
+                    id: 'bottom-shorts-white',
+                    name: '白色短裤',
+                    svg: `<g>
+                        <!-- 左裤腿 - 覆盖左腿上部 -->
+                        <path d="M 88 290 L 85 355 Q 110 360 130 358 L 135 290 Z" fill="white" stroke="#DDD" stroke-width="1"/>
+                        <!-- 右裤腿 - 覆盖右腿上部 -->
+                        <path d="M 165 290 L 170 355 Q 190 360 210 358 L 212 290 Z" fill="white" stroke="#DDD" stroke-width="1"/>
+                        <!-- 胯部连接 -->
+                        <path d="M 88 290 L 88 305 Q 150 315 212 305 L 212 290 Z" fill="white" stroke="#DDD" stroke-width="1"/>
+                        <!-- 腰部 -->
+                        <rect x="85" y="283" width="130" height="10" rx="2" fill="#F0F0F0"/>
+                        <!-- 松紧带 -->
+                        <line x1="90" y1="288" x2="210" y2="288" stroke="#DDD" stroke-width="2" stroke-dasharray="5,3"/>
+                        <!-- 装饰线 -->
+                        <line x1="130" y1="295" x2="130" y2="352" stroke="#FF69B4" stroke-width="2"/>
+                        <line x1="170" y1="295" x2="170" y2="352" stroke="#FF69B4" stroke-width="2"/>
+                    </g>`
+                },
+                {
+                    id: 'bottom-pants-black',
+                    name: '黑色长裤',
+                    svg: `<g>
+                        <!-- 左腿裤管 - 完全覆盖左腿 -->
+                        <path d="M 88 290 L 85 398 Q 105 403 125 400 L 135 290 Z" fill="#1a1a1a"/>
+                        <!-- 右腿裤管 - 完全覆盖右腿 -->
+                        <path d="M 165 290 L 168 398 Q 185 403 205 400 L 212 290 Z" fill="#1a1a1a"/>
+                        <!-- 胯部连接 -->
+                        <path d="M 88 290 L 88 305 Q 150 315 212 305 L 212 290 Z" fill="#1a1a1a"/>
+                        <!-- 腰部 -->
+                        <rect x="85" y="283" width="130" height="12" rx="2" fill="#333"/>
+                        <!-- 皮带 -->
+                        <rect x="90" y="285" width="120" height="8" rx="1" fill="#8B4513"/>
+                        <rect x="145" y="286" width="10" height="6" rx="1" fill="#FFD700"/>
+                        <!-- 缝线 -->
+                        <line x1="130" y1="298" x2="130" y2="395" stroke="#333" stroke-width="1"/>
+                        <line x1="170" y1="298" x2="170" y2="395" stroke="#333" stroke-width="1"/>
+                    </g>`
+                },
+                {
+                    id: 'bottom-skirt-red',
+                    name: '红色百褶裙',
+                    svg: `<g>
+                        <!-- 百褶裙主体 - 完全覆盖大腿和小腿 -->
+                        <!-- 左裙边 -->
+                        <path d="M 83 290 L 70 375 Q 90 385 115 382 L 125 290 Z" fill="#DC143C"/>
+                        <!-- 右裙边 -->
+                        <path d="M 175 290 L 185 382 Q 210 385 227 375 L 217 290 Z" fill="#DC143C"/>
+                        <!-- 中间连接部分 -->
+                        <path d="M 115 290 L 115 382 Q 150 392 185 382 L 185 290 Z" fill="#DC143C"/>
+                        <!-- 腰带 -->
+                        <rect x="80" y="283" width="140" height="10" rx="2" fill="#8B0000"/>
+                        <!-- 百褶效果 -->
+                        <path d="M 90 295 L 80 370" stroke="#8B0000" stroke-width="2" opacity="0.5"/>
+                        <path d="M 108 295 L 98 370" stroke="#8B0000" stroke-width="2" opacity="0.5"/>
+                        <path d="M 125 295 L 118 370" stroke="#8B0000" stroke-width="2" opacity="0.5"/>
+                        <path d="M 150 295 L 150 375" stroke="#8B0000" stroke-width="2" opacity="0.5"/>
+                        <path d="M 175 295 L 182 370" stroke="#8B0000" stroke-width="2" opacity="0.5"/>
+                        <path d="M 192 295 L 202 370" stroke="#8B0000" stroke-width="2" opacity="0.5"/>
+                        <path d="M 210 295 L 220 370" stroke="#8B0000" stroke-width="2" opacity="0.5"/>
+                    </g>`
+                }
+            ],
+            shoes: [
+                {
+                    id: 'shoes-none',
+                    name: '无',
+                    svg: ''
+                },
+                {
+                    id: 'shoes-heels-pink',
+                    name: '粉色高跟鞋',
+                    svg: `<g>
+                        <!-- 左脚 - 完全覆盖脚踝和脚 -->
+                        <!-- 脚踝部分 -->
+                        <path d="M 98 395 L 88 410 L 85 430 L 105 430 L 108 410 Z" fill="#FF69B4"/>
+                        <!-- 鞋底和鞋跟 -->
+                        <path d="M 85 430 L 80 445 Q 95 450 115 445 L 105 430 Z" fill="#FF1493"/>
+                        <!-- 鞋跟 -->
+                        <rect x="88" y="430" width="8" height="15" fill="#FF1493"/>
+                        <!-- 鞋面装饰 -->
+                        <path d="M 98 395 L 88 410" stroke="#FFD700" stroke-width="2" fill="none"/>
+                        
+                        <!-- 右脚 - 完全覆盖脚踝和脚 -->
+                        <!-- 脚踝部分 -->
+                        <path d="M 202 395 L 212 410 L 215 430 L 195 430 L 192 410 Z" fill="#FF69B4"/>
+                        <!-- 鞋底和鞋跟 -->
+                        <path d="M 215 430 L 220 445 Q 205 450 185 445 L 195 430 Z" fill="#FF1493"/>
+                        <!-- 鞋跟 -->
+                        <rect x="204" y="430" width="8" height="15" fill="#FF1493"/>
+                        <!-- 鞋面装饰 -->
+                        <path d="M 202 395 L 212 410" stroke="#FFD700" stroke-width="2" fill="none"/>
+                        
+                        <!-- 装饰 -->
+                        <circle cx="98" cy="405" r="3" fill="#FFD700"/>
+                        <circle cx="202" cy="405" r="3" fill="#FFD700"/>
+                    </g>`
+                },
+                {
+                    id: 'shoes-sneakers-white',
+                    name: '白色运动鞋',
+                    svg: `<g>
+                        <!-- 左脚 - 完全覆盖脚踝和脚 -->
+                        <!-- 脚踝部分 -->
+                        <ellipse cx="110" cy="405" rx="22" ry="10" fill="white" stroke="#DDD" stroke-width="1"/>
+                        <!-- 鞋身 -->
+                        <ellipse cx="110" cy="425" rx="30" ry="14" fill="white" stroke="#DDD" stroke-width="1"/>
+                        <!-- 鞋帮 -->
+                        <rect x="80" y="405" width="60" height="15" rx="5" fill="#F5F5F5" stroke="#DDD" stroke-width="1"/>
+                        <!-- 鞋带 -->
+                        <line x1="95" y1="400" x2="105" y2="405" stroke="#333" stroke-width="2"/>
+                        <line x1="105" y1="400" x2="115" y2="405" stroke="#333" stroke-width="2"/>
+                        <line x1="115" y1="400" x2="125" y2="405" stroke="#333" stroke-width="2"/>
+                        <!-- 鞋底 -->
+                        <ellipse cx="110" cy="435" rx="32" ry="6" fill="#333"/>
+                        
+                        <!-- 右脚 - 完全覆盖脚踝和脚 -->
+                        <!-- 脚踝部分 -->
+                        <ellipse cx="190" cy="405" rx="22" ry="10" fill="white" stroke="#DDD" stroke-width="1"/>
+                        <!-- 鞋身 -->
+                        <ellipse cx="190" cy="425" rx="30" ry="14" fill="white" stroke="#DDD" stroke-width="1"/>
+                        <!-- 鞋帮 -->
+                        <rect x="160" y="405" width="60" height="15" rx="5" fill="#F5F5F5" stroke="#DDD" stroke-width="1"/>
+                        <!-- 鞋带 -->
+                        <line x1="165" y1="400" x2="175" y2="405" stroke="#333" stroke-width="2"/>
+                        <line x1="175" y1="400" x2="185" y2="405" stroke="#333" stroke-width="2"/>
+                        <line x1="185" y1="400" x2="195" y2="405" stroke="#333" stroke-width="2"/>
+                        <!-- 鞋底 -->
+                        <ellipse cx="190" cy="435" rx="32" ry="6" fill="#333"/>
+                        
+                        <!-- 品牌标志 -->
+                        <path d="M 85 425 L 100 423 L 105 428" stroke="#FF69B4" stroke-width="2" fill="none"/>
+                        <path d="M 155 425 L 170 423 L 175 428" stroke="#FF69B4" stroke-width="2" fill="none"/>
+                    </g>`
+                },
+                {
+                    id: 'shoes-boots-black',
+                    name: '黑色长靴',
+                    svg: `<g>
+                        <!-- 左靴 - 完全覆盖脚踝和脚 -->
+                        <!-- 靴筒 - 从下装底部到脚踝 -->
+                        <path d="M 88 375 L 85 430 Q 100 438 122 435 L 128 375 Z" fill="#1a1a1a"/>
+                        <!-- 靴筒顶部 -->
+                        <ellipse cx="108" cy="375" rx="20" ry="8" fill="#333"/>
+                        <!-- 鞋底 -->
+                        <path d="M 85 430 L 80 445 Q 100 450 130 445 L 125 430" fill="#333"/>
+                        <!-- 鞋尖 -->
+                        <ellipse cx="100" cy="435" rx="12" ry="6" fill="#1a1a1a"/>
+                        <!-- 装饰线 -->
+                        <line x1="95" y1="385" x2="95" y2="420" stroke="#444" stroke-width="1" stroke-dasharray="4,2"/>
+                        <line x1="118" y1="385" x2="118" y2="420" stroke="#444" stroke-width="1" stroke-dasharray="4,2"/>
+                        
+                        <!-- 右靴 - 完全覆盖脚踝和脚 -->
+                        <!-- 靴筒 - 从下装底部到脚踝 -->
+                        <path d="M 172 375 L 170 430 Q 185 438 215 435 L 212 375 Z" fill="#1a1a1a"/>
+                        <!-- 靴筒顶部 -->
+                        <ellipse cx="192" cy="375" rx="20" ry="8" fill="#333"/>
+                        <!-- 鞋底 -->
+                        <path d="M 170 430 L 165 445 Q 185 450 215 445 L 215 430" fill="#333"/>
+                        <!-- 鞋尖 -->
+                        <ellipse cx="200" cy="435" rx="12" ry="6" fill="#1a1a1a"/>
+                        <!-- 装饰线 -->
+                        <line x1="177" y1="385" x2="177" y2="420" stroke="#444" stroke-width="1" stroke-dasharray="4,2"/>
+                        <line x1="205" y1="385" x2="205" y2="420" stroke="#444" stroke-width="1" stroke-dasharray="4,2"/>
+                    </g>`
+                },
+                {
+                    id: 'shoes-sandals-gold',
+                    name: '金色凉鞋',
+                    svg: `<g>
+                        <!-- 左脚 - 完全覆盖脚踝和脚 -->
+                        <!-- 鞋底 - 覆盖脚 -->
+                        <ellipse cx="110" cy="428" rx="28" ry="10" fill="#FFD700"/>
+                        <!-- 脚踝带 - 覆盖脚踝 -->
+                        <path d="M 88 408 Q 110 395 132 408" stroke="#FFD700" stroke-width="6" fill="none" stroke-linecap="round"/>
+                        <!-- 脚趾带 -->
+                        <path d="M 92 420 Q 110 412 128 420" stroke="#FFD700" stroke-width="4" fill="none" stroke-linecap="round"/>
+                        <!-- 后跟带 -->
+                        <path d="M 88 408 L 95 428" stroke="#FFD700" stroke-width="4" fill="none" stroke-linecap="round"/>
+                        <path d="M 132 408 L 125 428" stroke="#FFD700" stroke-width="4" fill="none" stroke-linecap="round"/>
+                        <!-- 装饰宝石 -->
+                        <circle cx="110" cy="400" r="5" fill="#FF69B4"/>
+                        <circle cx="98" cy="405" r="4" fill="#FF1493"/>
+                        <circle cx="122" cy="405" r="4" fill="#FF1493"/>
+                        
+                        <!-- 右脚 - 完全覆盖脚踝和脚 -->
+                        <!-- 鞋底 - 覆盖脚 -->
+                        <ellipse cx="190" cy="428" rx="28" ry="10" fill="#FFD700"/>
+                        <!-- 脚踝带 - 覆盖脚踝 -->
+                        <path d="M 168 408 Q 190 395 212 408" stroke="#FFD700" stroke-width="6" fill="none" stroke-linecap="round"/>
+                        <!-- 脚趾带 -->
+                        <path d="M 172 420 Q 190 412 208 420" stroke="#FFD700" stroke-width="4" fill="none" stroke-linecap="round"/>
+                        <!-- 后跟带 -->
+                        <path d="M 168 408 L 175 428" stroke="#FFD700" stroke-width="4" fill="none" stroke-linecap="round"/>
+                        <path d="M 212 408 L 205 428" stroke="#FFD700" stroke-width="4" fill="none" stroke-linecap="round"/>
+                        <!-- 装饰宝石 -->
+                        <circle cx="190" cy="400" r="5" fill="#FF69B4"/>
+                        <circle cx="178" cy="405" r="4" fill="#FF1493"/>
+                        <circle cx="202" cy="405" r="4" fill="#FF1493"/>
+                    </g>`
+                },
+                {
+                    id: 'shoes-flats-red',
+                    name: '红色平底鞋',
+                    svg: `<g>
+                        <!-- 左脚 - 完全覆盖脚踝和脚 -->
+                        <!-- 脚踝部分 -->
+                        <path d="M 98 398 L 88 415 L 85 435 L 105 435 L 108 415 Z" fill="#DC143C"/>
+                        <!-- 鞋底 -->
+                        <path d="M 85 435 L 80 445 Q 95 450 115 445 L 105 435 Z" fill="#8B0000"/>
+                        <!-- 鞋身 -->
+                        <ellipse cx="100" cy="425" rx="25" ry="12" fill="#DC143C"/>
+                        <!-- 鞋头装饰 -->
+                        <path d="M 85 420 Q 83 430 93 433" stroke="#8B0000" stroke-width="1" fill="none"/>
+                        <!-- 蝴蝶结 -->
+                        <path d="M 95 410 Q 85 403 85 413 Q 85 420 95 415" fill="#FF1493"/>
+                        <path d="M 105 410 Q 115 403 115 413 Q 115 420 105 415" fill="#FF1493"/>
+                        <circle cx="100" cy="412" r="3" fill="#8B0000"/>
+                        
+                        <!-- 右脚 - 完全覆盖脚踝和脚 -->
+                        <!-- 脚踝部分 -->
+                        <path d="M 202 398 L 212 415 L 215 435 L 195 435 L 192 415 Z" fill="#DC143C"/>
+                        <!-- 鞋底 -->
+                        <path d="M 215 435 L 220 445 Q 205 450 185 445 L 195 435 Z" fill="#8B0000"/>
+                        <!-- 鞋身 -->
+                        <ellipse cx="200" cy="425" rx="25" ry="12" fill="#DC143C"/>
+                        <!-- 鞋头装饰 -->
+                        <path d="M 215 420 Q 217 430 207 433" stroke="#8B0000" stroke-width="1" fill="none"/>
+                        <!-- 蝴蝶结 -->
+                        <path d="M 195 410 Q 185 403 185 413 Q 185 420 195 415" fill="#FF1493"/>
+                        <path d="M 205 410 Q 215 403 215 413 Q 215 420 205 415" fill="#FF1493"/>
+                        <circle cx="200" cy="412" r="3" fill="#8B0000"/>
+                    </g>`
+                },
+                {
+                    id: 'shoes-rainboots-blue',
+                    name: '蓝色雨靴',
+                    svg: `<g>
+                        <!-- 左靴 - 完全覆盖脚踝和脚 -->
+                        <!-- 靴筒 - 从下装底部到脚踝 -->
+                        <path d="M 88 380 L 85 435 Q 100 443 125 440 L 130 380 Z" fill="#1E90FF"/>
+                        <!-- 靴口 -->
+                        <ellipse cx="109" cy="380" rx="21" ry="8" fill="#4169E1"/>
+                        <!-- 鞋底 -->
+                        <path d="M 85 435 L 82 448 Q 105 455 135 448 L 125 435" fill="#4169E1"/>
+                        <!-- 鞋尖 -->
+                        <ellipse cx="100" cy="440" rx="12" ry="6" fill="#1E90FF"/>
+                        
+                        <!-- 右靴 - 完全覆盖脚踝和脚 -->
+                        <!-- 靴筒 - 从下装底部到脚踝 -->
+                        <path d="M 170 380 L 168 435 Q 185 443 212 440 L 210 380 Z" fill="#1E90FF"/>
+                        <!-- 靴口 -->
+                        <ellipse cx="190" cy="380" rx="20" ry="8" fill="#4169E1"/>
+                        <!-- 鞋底 -->
+                        <path d="M 168 435 L 165 448 Q 190 455 220 448 L 212 435" fill="#4169E1"/>
+                        <!-- 鞋尖 -->
+                        <ellipse cx="200" cy="440" rx="12" ry="6" fill="#1E90FF"/>
+                    </g>`
+                }
+            ],
+            accessory: [
+                {
+                    id: 'accessory-none',
+                    name: '无',
+                    svg: ''
+                },
+                {
+                    id: 'accessory-necklace-pearl',
+                    name: '珍珠项链',
+                    svg: `<g>
+                        <!-- 项链链 -->
+                        <path d="M 120 180 Q 150 200 180 180" stroke="#FFD700" stroke-width="3" fill="none"/>
+                        <!-- 珍珠 -->
+                        <circle cx="130" cy="185" r="5" fill="white" stroke="#DDD" stroke-width="1"/>
+                        <circle cx="150" cy="195" r="7" fill="white" stroke="#DDD" stroke-width="1"/>
+                        <circle cx="170" cy="185" r="5" fill="white" stroke="#DDD" stroke-width="1"/>
+                        <!-- 光泽 -->
+                        <circle cx="128" cy="183" r="2" fill="white" opacity="0.8"/>
+                        <circle cx="148" cy="193" r="3" fill="white" opacity="0.8"/>
+                        <circle cx="168" cy="183" r="2" fill="white" opacity="0.8"/>
+                    </g>`
+                },
+                {
+                    id: 'accessory-earrings-diamond',
+                    name: '钻石耳环',
+                    svg: `<g>
+                        <!-- 左耳环 -->
+                        <circle cx="88" cy="105" r="3" fill="#FFD700"/>
+                        <path d="M 88 108 L 88 118" stroke="#FFD700" stroke-width="2"/>
+                        <!-- 钻石 -->
+                        <path d="M 88 118 L 83 128 L 88 133 L 93 128 Z" fill="#E0FFFF" stroke="#ADD8E6" stroke-width="1"/>
+                        
+                        <!-- 右耳环 -->
+                        <circle cx="212" cy="105" r="3" fill="#FFD700"/>
+                        <path d="M 212 108 L 212 118" stroke="#FFD700" stroke-width="2"/>
+                        <!-- 钻石 -->
+                        <path d="M 212 118 L 207 128 L 212 133 L 217 128 Z" fill="#E0FFFF" stroke="#ADD8E6" stroke-width="1"/>
+                    </g>`
+                },
+                {
+                    id: 'accessory-crown-pink',
+                    name: '粉色皇冠',
+                    svg: `<g>
+                        <!-- 皇冠底座 -->
+                        <rect x="115" y="35" width="70" height="15" rx="3" fill="#FF69B4"/>
+                        <!-- 皇冠尖 -->
+                        <path d="M 120 35 L 125 15 L 140 35" fill="#FF69B4"/>
+                        <path d="M 140 35 L 150 5 L 160 35" fill="#FF69B4"/>
+                        <path d="M 160 35 L 175 15 L 180 35" fill="#FF69B4"/>
+                        <!-- 装饰宝石 -->
+                        <circle cx="130" cy="28" r="4" fill="#FF1493"/>
+                        <circle cx="150" cy="20" r="6" fill="#FFD700"/>
+                        <circle cx="170" cy="28" r="4" fill="#FF1493"/>
+                        <!-- 光泽 -->
+                        <circle cx="148" cy="18" r="2" fill="white" opacity="0.6"/>
+                    </g>`
+                },
+                {
+                    id: 'accessory-glasses-round',
+                    name: '圆框眼镜',
+                    svg: `<g>
+                        <!-- 左镜框 -->
+                        <circle cx="120" cy="95" r="18" stroke="#333" stroke-width="3" fill="none"/>
+                        <!-- 右镜框 -->
+                        <circle cx="180" cy="95" r="18" stroke="#333" stroke-width="3" fill="none"/>
+                        <!-- 鼻梁架 -->
+                        <line x1="138" y1="95" x2="162" y2="95" stroke="#333" stroke-width="3"/>
+                        <!-- 镜腿 -->
+                        <line x1="102" y1="90" x2="80" y2="85" stroke="#333" stroke-width="3"/>
+                        <line x1="198" y1="90" x2="220" y2="85" stroke="#333" stroke-width="3"/>
+                        <!-- 镜片反光 -->
+                        <ellipse cx="115" cy="88" rx="5" ry="3" fill="white" opacity="0.3"/>
+                        <ellipse cx="175" cy="88" rx="5" ry="3" fill="white" opacity="0.3"/>
+                    </g>`
+                },
+                {
+                    id: 'accessory-bow-pink',
+                    name: '粉色蝴蝶结',
+                    svg: `<g>
+                        <!-- 左蝴蝶结 -->
+                        <path d="M 95 65 Q 75 55 70 70 Q 75 85 95 75" fill="#FF69B4"/>
+                        <!-- 右蝴蝶结 -->
+                        <path d="M 205 65 Q 225 55 230 70 Q 225 85 205 75" fill="#FF69B4"/>
+                        <!-- 中心结 -->
+                        <ellipse cx="150" cy="60" rx="12" ry="8" fill="#FF1493"/>
+                        <!-- 垂带 -->
+                        <path d="M 145 68 Q 140 90 135 100 Q 145 95 150 68" fill="#FF69B4"/>
+                        <path d="M 155 68 Q 160 90 165 100 Q 155 95 150 68" fill="#FF69B4"/>
+                        <!-- 装饰线 -->
+                        <line x1="138" y1="70" x2="135" y2="95" stroke="#FF1493" stroke-width="1" opacity="0.5"/>
+                        <line x1="162" y1="70" x2="165" y2="95" stroke="#FF1493" stroke-width="1" opacity="0.5"/>
+                    </g>`
+                },
+                {
+                    id: 'accessory-bag-red',
+                    name: '红色手提包',
+                    svg: `<g>
+                        <!-- 包身 -->
+                        <rect x="50" y="280" width="45" height="50" rx="5" fill="#DC143C"/>
+                        <!-- 包盖 -->
+                        <rect x="50" y="280" width="45" height="15" rx="3" fill="#8B0000"/>
+                        <!-- 提手 -->
+                        <path d="M 60 280 Q 72 260 85 280" stroke="#8B0000" stroke-width="4" fill="none"/>
+                        <!-- 装饰扣 -->
+                        <circle cx="72" cy="295" r="5" fill="#FFD700"/>
+                        <!-- 光泽 -->
+                        <rect x="55" y="285" width="10" height="30" rx="2" fill="#FF1493" opacity="0.3"/>
+                    </g>`
+                }
+            ]
+        };
+        
+        // ========== 当前选择状态 ==========
+        let currentSelection = {
+            hair: 'hair-none',
+            top: 'top-none',
+            bottom: 'bottom-none',
+            shoes: 'shoes-none',
+            accessory: 'accessory-none'
+        };
+        
+        // ========== 初始化 ==========
+        document.addEventListener('DOMContentLoaded', function() {
+            // 默认显示发型分类
+            renderWardrobe('hair');
+            
+            // 绑定分类切换按钮
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const category = this.getAttribute('data-category');
+                    
+                    // 更新按钮状态
+                    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+                    this.classList.add('active');
+                    
+                    // 渲染对应分类
+                    renderWardrobe(category);
+                });
+            });
+            
+            // 随机换装按钮
+            document.getElementById('randomBtn').addEventListener('click', randomOutfit);
+            
+            // 重置按钮
+            document.getElementById('resetBtn').addEventListener('click', resetOutfit);
+        });
+        
+        // ========== 渲染衣橱内容 ==========
+        function renderWardrobe(category) {
+            const container = document.getElementById('wardrobeContent');
+            const items = wardrobeData[category];
+            
+            container.innerHTML = items.map(item => `
+                <div class="wardrobe-item bg-white rounded-xl p-3 shadow-md ${currentSelection[category] === item.id ? 'active' : ''}" 
+                     data-category="${category}" 
+                     data-item-id="${item.id}">
+                    <div class="flex justify-center items-center h-20 mb-2 bg-gradient-to-br from-pink-50 to-purple-50 rounded-lg">
+                        ${item.svg ? `<svg viewBox="0 0 300 450" class="w-full h-full transform scale-50">${item.svg}</svg>` : 
+                          `<i class="fa fa-ban text-gray-400 text-2xl"></i>`}
+                    </div>
+                    <p class="text-center text-sm font-bold text-pink-600">${item.name}</p>
+                </div>
+            `).join('');
+            
+            // 绑定点击事件
+            container.querySelectorAll('.wardrobe-item').forEach(item => {
+                item.addEventListener('click', function() {
+                    const category = this.getAttribute('data-category');
+                    const itemId = this.getAttribute('data-item-id');
+                    
+                    // 更新选择
+                    selectItem(category, itemId);
+                });
+            });
+        }
+        
+        // ========== 选择物品 ==========
+        function selectItem(category, itemId) {
+            currentSelection[category] = itemId;
+            
+            // 更新衣橱高亮
+            document.querySelectorAll(`.wardrobe-item[data-category="${category}"]`).forEach(item => {
+                item.classList.remove('active');
+                if (item.getAttribute('data-item-id') === itemId) {
+                    item.classList.add('active');
+                }
+            });
+            
+            // 更新人物显示
+            updateCharacter();
+        }
+        
+        // ========== 更新人物显示 ==========
+        function updateCharacter() {
+            // 发型层
+            const hairLayer = document.getElementById('layer-hair');
+            const hairItem = wardrobeData.hair.find(h => h.id === currentSelection.hair);
+            hairLayer.innerHTML = hairItem ? hairItem.svg : '';
+            
+            // 上衣层
+            const topLayer = document.getElementById('layer-top');
+            const topItem = wardrobeData.top.find(t => t.id === currentSelection.top);
+            topLayer.innerHTML = topItem ? topItem.svg : '';
+            
+            // 下装层
+            const bottomLayer = document.getElementById('layer-bottom');
+            const bottomItem = wardrobeData.bottom.find(b => b.id === currentSelection.bottom);
+            bottomLayer.innerHTML = bottomItem ? bottomItem.svg : '';
+            
+            // 鞋子层
+            const shoesLayer = document.getElementById('layer-shoes');
+            const shoesItem = wardrobeData.shoes.find(s => s.id === currentSelection.shoes);
+            shoesLayer.innerHTML = shoesItem ? shoesItem.svg : '';
+            
+            // 配饰层
+            const accessoryLayer = document.getElementById('layer-accessory');
+            const accessoryItem = wardrobeData.accessory.find(a => a.id === currentSelection.accessory);
+            accessoryLayer.innerHTML = accessoryItem ? accessoryItem.svg : '';
+        }
+        
+        // ========== 随机换装 ==========
+        function randomOutfit() {
+            // 为每个分类随机选择一个（不包括'none'）
+            const categories = ['hair', 'top', 'bottom', 'shoes', 'accessory'];
+            
+            categories.forEach(category => {
+                const items = wardrobeData[category].filter(item => item.id !== `${category}-none`);
+                if (items.length > 0) {
+                    const randomIndex = Math.floor(Math.random() * items.length);
+                    currentSelection[category] = items[randomIndex].id;
+                }
+            });
+            
+            // 更新显示
+            const activeCategory = document.querySelector('.tab-btn.active').getAttribute('data-category');
+            renderWardrobe(activeCategory);
+            updateCharacter();
+        }
+        
+        // ========== 重置 ==========
+        function resetOutfit() {
+            currentSelection = {
+                hair: 'hair-none',
+                top: 'top-none',
+                bottom: 'bottom-none',
+                shoes: 'shoes-none',
+                accessory: 'accessory-none'
+            };
+            
+            const activeCategory = document.querySelector('.tab-btn.active').getAttribute('data-category');
+            renderWardrobe(activeCategory);
+            updateCharacter();
+        }
+    </script>
+</body>
+</html>
